@@ -1,0 +1,3 @@
+A broker stores messages until a worker is ready to take them.
+The producer does not know which worker will do the work.
+When one worker is busy, another worker takes the next message.

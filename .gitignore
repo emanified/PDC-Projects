@@ -2,3 +2,7 @@
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+calc_mod.py
+Chapter06/implementation/socket_files/downloads/
+Chapter07/implementation/data/
+Chapter08/implementation/output/

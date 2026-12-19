@@ -1,0 +1,15 @@
+name: pdc-food-delivery
+
+services:
+  app:
+    build: .
+    image: pdc-food-delivery
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - orders:/data
+    mem_limit: 256m
+    cpus: 1.0
+
+volumes:
+  orders:

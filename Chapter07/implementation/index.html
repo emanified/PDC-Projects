@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Delivery</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 36rem; margin: 2rem auto; padding: 0 1rem; }
+  label { display: block; margin: .5rem 0; }
+  pre { background: #f3f3f3; padding: 1rem; overflow-x: auto; }
+</style>
+</head>
+<body>
+<h1>Food Delivery</h1>
+<form id="form">
+  <label>Your name <input id="customer" required></label>
+  <label><input type="checkbox" value="Burger"> Burger $5.50</label>
+  <label><input type="checkbox" value="Pizza"> Pizza $9.00</label>
+  <label><input type="checkbox" value="Biryani"> Biryani $4.00</label>
+  <label><input type="checkbox" value="Juice"> Juice $2.00</label>
+  <button>Place order</button>
+</form>
+<h2>Order</h2>
+<pre id="order">No order yet</pre>
+<h2>Serverless functions</h2>
+<pre id="metrics"></pre>
+<script>
+const show = (id, data) =>
+  document.getElementById(id).textContent = JSON.stringify(data, null, 2);
+const getJson = async (url, options) => (await fetch(url, options)).json();
+
+document.getElementById("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const items = [...document.querySelectorAll("input:checked")].map(i => i.value);
+  const customer = document.getElementById("customer").value;
+  const order = await getJson("/orders", {
+    method: "POST", body: JSON.stringify({ customer, items }) });
+  show("order", order);
+  if (order.id)        // the restaurant is notified a moment later
+    setTimeout(async () => show("order", await getJson("/orders/" + order.id)), 1000);
+});
+const refresh = async () => show("metrics", await getJson("/metrics"));
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>

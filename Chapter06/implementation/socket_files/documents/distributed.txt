@@ -1,0 +1,6 @@
+A distributed system is a group of computers that work together as one system.
+Each computer has its own memory, so the computers share data with messages.
+Messages travel over a network, and the network is slower than memory.
+A distributed system can grow: when there is more work, we add more computers.
+If one computer fails, the other computers can continue the work.
+This makes the system reliable, but it also makes the system harder to build.
