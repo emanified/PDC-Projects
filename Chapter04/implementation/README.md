@@ -1,28 +1,8 @@
-# Heat Map Simulation with MPI
+# Heat Map Simulation
 
-A message-passing project for Chapter 4. A metal plate with two hot spots
-cools down. The plate is cut into blocks, each process calculates one block,
-and neighbours swap their edges after every step.
-
-## Chapter 4 concepts used
-
-| Concept | Where it appears |
-|---|---|
-| Communicator, rank, size | start of `main()` |
-| Broadcast | rank 0 shares the settings |
-| Scatter | one block of the plate per process |
-| Virtual topology | `Create_cart()` and `Shift()` arrange processes in a grid |
-| Point-to-point | `Sendrecv()` swaps the block edges |
-| Reduce | total heat, coldest and hottest cell |
-| Alltoall | cells regrouped by temperature band |
-| Gather | blocks collected into the final plate |
-| Barrier | all processes start the timer together |
-| Deadlock | `deadlock_demo.py` shows the problem and two fixes |
-
-## Run
-
-`impi-rt` contains the Intel MPI runtime, so no separate MPI install is needed.
-From this folder, with the virtual environment activated:
+Chapter 4 project on MPI. A metal plate has two hot spots and the heat slowly
+spreads. The plate is split into blocks, each process works on one block, and
+after every step neighbouring processes swap the edges of their blocks.
 
 ```powershell
 pip install -r requirements.txt
@@ -30,12 +10,23 @@ pip install -r requirements.txt
 ..\..\.venv\Library\bin\mpiexec.exe -n 2 python deadlock_demo.py
 ```
 
-Any number of processes works for `heat_map.py`. Tested with 1, 4 and 6.
+`mpiexec` comes with the `impi-rt` package, so MPI doesn't have to be installed
+separately.
 
-## Results
+## MPI functions used
 
-One run each on an 800 x 800 plate, 300 steps. The serial time is measured
-again in every run, which is why it changes:
+- `bcast`: settings go from rank 0 to everyone
+- `scatter` / `gather`: hand out the blocks and collect them again
+- `Create_cart`, `Shift`: put the processes in a grid and find the neighbours
+- `Sendrecv`: swap edges
+- `reduce`: total heat, coldest and hottest cell
+- `alltoall`: sort the cells by temperature, one band per process
+- `Barrier`: start the timer at the same moment
+
+`deadlock_demo.py` shows what happens when both processes wait to receive first,
+and two ways to fix it.
+
+## Times (800 x 800 plate, 300 steps)
 
 | Processes | Serial | Parallel | Speedup |
 |---|---|---|---|
@@ -43,10 +34,7 @@ again in every run, which is why it changes:
 | 4 | 11.0 s | 6.0 s | 1.82x |
 | 6 | 10.4 s | 5.6 s | 1.84x |
 
-The speedup is far below the number of processes: they share one laptop's
-memory, and swapping edges takes time as well.
+Going from 4 to 6 processes hardly helps. They all run on one laptop and share
+its memory, and the edges still have to be swapped.
 
-## How it is verified
-
-Rank 0 repeats the simulation serially and checks that both plates are equal,
-that no heat was lost and that every cell is in exactly one band.
+Rank 0 also runs the simulation serially and checks that both results match.

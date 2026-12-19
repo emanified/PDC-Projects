@@ -1,25 +1,9 @@
-# Image Filter Lab
+# Image Filter
 
-A heterogeneous computing project for Chapter 8. It finds the edges in an image
-with the Sobel filter. The same calculation is done for every pixel, so it
-suits a GPU. The same filter is written for several kinds of hardware, and the
-results and times are compared.
-
-## Chapter 8 concepts used
-
-| Concept | Where it appears |
-|---|---|
-| Host and device | the CPU prepares the image, the device runs the filter |
-| PyOpenCL | `opencl_backend.py`: context, queue, buffers, program, kernel |
-| Choosing a device | `choose_device()` prefers a GPU |
-| PyCUDA | `cuda_backend.py`: kernel with blocks and grid |
-| GPU memory management | `mem_alloc`, `memcpy_htod`, `memcpy_dtoh`, `free` |
-| Numba | `numba_backend.py`: compiled loops on all CPU cores |
-
-In the book Numba is also used for CUDA. Here it runs on the CPU, so it works
-without an NVIDIA GPU.
-
-## Run
+Chapter 8 project on heterogeneous computing. It finds the edges in an image
+with a Sobel filter. Every pixel gets the same calculation, so it is a good job
+for a GPU. The filter is written a few times for different hardware and the
+times are compared.
 
 ```powershell
 pip install -r requirements.txt
@@ -27,27 +11,23 @@ python image_filter.py
 python image_filter.py 5000
 ```
 
-OpenCL needs the normal graphics driver. A backend that is not available is
-skipped, and the reason is printed. The images are saved in `output` as `.pgm`
-files.
+- `numba_backend.py`: compiled loops on all CPU cores
+- `opencl_backend.py`: PyOpenCL, works on Intel, AMD and NVIDIA
+- `cuda_backend.py`: PyCUDA, NVIDIA only
 
-## Results
+If one of them can't run on the computer it is skipped. The images are saved in
+`output` as `.pgm` files.
 
-One run each, on an Intel laptop:
+## Times
 
-| Backend | 2000 x 2000 | 5000 x 5000 |
+| | 2000 x 2000 | 5000 x 5000 |
 |---|---|---|
 | NumPy | 0.129 s | 0.794 s |
-| Numba, 8 CPU threads | 0.009 s | 0.060 s |
-| OpenCL, Intel UHD Graphics 620 | 0.023 s | 0.186 s |
-| CUDA | not run | not run |
+| Numba (8 threads) | 0.009 s | 0.060 s |
+| OpenCL (Intel UHD 620) | 0.023 s | 0.186 s |
 
-The GPU beats NumPy but not Numba. The OpenCL time includes copying the image
-to the device and back, and this is a small integrated GPU.
+The GPU is faster than NumPy but slower than Numba. It is a small laptop GPU,
+and the image has to be copied there and back.
 
-**PyCUDA was not tested.** It needs an NVIDIA GPU and the CUDA toolkit, which
-this computer does not have. To try it on one that does: `pip install pycuda`.
-
-## How it is verified
-
-Every backend that runs must give the same image as the NumPy version.
+The CUDA version has not been tested, since this laptop has no NVIDIA GPU. The
+other versions are checked against the NumPy result.

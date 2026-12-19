@@ -1,39 +1,11 @@
-# Food Delivery in the Cloud
+# Food Delivery App
 
-A cloud computing project for Chapter 7, based on the food delivery case study
-in the lecture slides. A small ordering app runs in a Docker container and
-handles each order with serverless-style functions.
+Chapter 7 project, based on the food delivery case study from the lectures. It
+is a small ordering app that runs in a Docker container and handles orders with
+serverless functions.
 
-The serverless platform is a **simulation** (`platform_sim.py`) that shows how
-services like AWS Lambda behave. Nothing is deployed to a real cloud, so no
-account is needed and nothing is charged.
-
-## Chapter 7 concepts used
-
-| Concept | Where it appears |
-|---|---|
-| Containers | `Dockerfile` packages the app and everything it needs |
-| Infrastructure as code | `docker-compose.yml` sets port, storage, CPU and memory limits |
-| Function as a Service | `place_order` and `notify_restaurant` in `functions.py` |
-| Event-driven | the `order.created` event triggers `notify_restaurant` |
-| Stateless functions | orders are kept in a database, never in the function |
-| Cold and warm start | a new instance takes 0.4 s, a used one is ready at once |
-| Automatic scaling | more instances in the lunch rush, none at night |
-| Pay per use | cost from run time and memory, compared with a fixed server |
-| Three tiers | `index.html`, `functions.py`, `database.py` |
-
-## Which service model fits the case study?
-
-| Model | For this app |
-|---|---|
-| IaaS | Full control, but the team would manage servers and scaling itself |
-| PaaS | Less work, but usually some instances keep running at night |
-| SaaS | Finished software: good for payment or SMS, not for the app itself |
-| **FaaS** | **Best fit:** scales with the meal times, costs little at night and needs no server management |
-
-## Run
-
-With Docker Desktop running:
+The serverless part is only a simulation of something like AWS Lambda. Nothing
+is deployed to a real cloud.
 
 ```powershell
 docker compose up --build -d --wait
@@ -41,24 +13,34 @@ python load_test.py
 docker compose down
 ```
 
-Then open <http://localhost:8000> to place an order. Orders survive
-`docker compose down` because they are in a volume; add `-v` to delete them.
+The app is at <http://localhost:8000>. It also works without Docker: run
+`python app.py`, and `python load_test.py` in a second terminal.
 
-Without Docker: `python app.py`, then `python load_test.py` in another terminal.
+## Files
 
-## Results
+- `app.py`, `index.html`: web server and page
+- `functions.py`: `place_order`, and `notify_restaurant`, which runs after it
+- `platform_sim.py`: starts, reuses and removes function instances
+- `database.py`: orders in SQLite, because the functions don't remember anything
+- `load_test.py`: a quiet morning, a lunch rush and a quiet night
 
-One run of the load test in the container:
+## Load test
 
-| Phase | Orders | Typical time | Slowest |
+| | Orders | Typical | Slowest |
 |---|---|---|---|
-| Quiet morning, 1 at once | 5 | 0.07 s | 0.48 s (cold start) |
-| Lunch rush, 20 at once | 100 | 0.62 s | 0.82 s (scaling up) |
+| Morning, 1 at a time | 5 | 0.07 s | 0.48 s |
+| Lunch, 20 at a time | 100 | 0.62 s | 0.82 s |
 
-The platform grew to 10 instances (its limit) and returned to 0 afterwards. The
-prices in the code are examples, only meant for comparing the two models.
+The slow ones are cold starts. At lunch it grows to 10 instances, which is the
+limit, and at night it goes back to 0. The test also compares the cost with a
+server that is always on, using example prices.
 
-## How it is verified
+## Why serverless for this app?
 
-The load test checks that all 105 orders were saved, that the restaurant was
-notified about each one, and that the platform scaled back to zero.
+Orders come in at meal times and almost nothing happens at night, and the
+startup has a small team.
+
+- **IaaS:** the team would have to manage the servers and scaling
+- **PaaS:** easier, but usually something keeps running at night
+- **SaaS:** useful for payments or SMS, not for the app itself
+- **FaaS:** scales by itself and costs little when nobody orders, so it fits best
